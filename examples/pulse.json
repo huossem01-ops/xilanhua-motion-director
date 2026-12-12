@@ -1,6 +1,6 @@
 {
   "idea": "从一个圆点拉远，看见一整张唱片墙，再回到中心。",
-  "audio": true, "fps": 30, "width": 960, "height": 540,
+  "audio": true, "music": "custom", "fps": 30, "width": 960, "height": 540,
   "shots": [
     {"id":"solo","anchor":"中心圆点","visual":"唱片微距","end":1.5,"exit":"中心圆点变成唱片标签",
      "events":[{"time":0.2,"action":"标签弹入","sound":"thump"},{"time":0.75,"action":"唱片旋转","sound":"brush"}]},
