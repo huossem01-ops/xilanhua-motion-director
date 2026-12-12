@@ -20,6 +20,8 @@ python3 "$S/scripts/director.py" review plan.json film.mp4 review-01
 
 详见 [跨镜连续性与实片检查](continuity.md) 的 cuts、motion、信号偏差与复查步骤。
 
+做卡点片时在对应镜头声明 `impacts`，按[重拍动作与复查](impacts.md)记录主体数据，复核时追加 `--trace trace.json`。旧工程可沿用现有命令。
+
 ## 运动接线
 
 - Remotion 用 useCurrentFrame 和 useVideoConfig，在 Sequence 内以 localFrame + start 还原全局帧。将 plan.shots 映射到 Sequence，durationInFrames=end-start。重叠的图层提前挂到父级。Canvas 将同一全局帧传给 draw，逐帧重置变换，等待媒体解码。字体打包，粒子用种子生成一次，按帧解析位置。禁止每帧随机导致抖动。
