@@ -10,6 +10,8 @@ def validate(p):
     for k in ('fps','frames','width','height'):
         require(type(p[k]) is int and p[k]>0,k)
     require(type(p['audio']) is bool,'audio boolean')
+    if 'music' in p:
+        require(p['audio'] and p['music'] in ('thu-v4','custom'), 'music needs audio=true and thu-v4 or custom')
     require(p['shots'] and p['idea'].strip(),'shots/idea')
     n=0
     for i,s in enumerate(p['shots']):
@@ -78,6 +80,15 @@ def review(p,file,out):
         drift=float(a['duration'])-report['duration']
         report['audio_delta_seconds']=round(drift,5)
         require(abs(drift)<=max(.05,1.5/p['fps']),'audio duration mismatch')
+    if a and p.get('music','thu-v4')=='thu-v4':
+        from soundtrack import DURATION, original
+        if abs(report['duration']-DURATION)<.001:
+            report['original_v4_mix']=original(file)
+            if not report['original_v4_mix']:
+                print('注意：成片与默认原混音不一致，请检查音轨。',file=sys.stderr)
+        else:
+            report['original_v4_mix']=None  # Cut/extended tracks require listening.
+    if a and p.get('music')=='custom':
         peaks=onsets(file,p['fps'])
         report['nearest_bass_delta_frames']={h:min((q['frame']-h for q in peaks),key=abs,default=None) for s in p['shots'] for h in s['hits']}
     media('-i',file,'-map','0:v:0','-map','0:a?','-f','null','-')

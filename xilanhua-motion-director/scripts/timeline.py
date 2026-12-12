@@ -61,11 +61,20 @@ def compile_plan(plan):
                            sound=" / ".join(e["sound"] for e in cues if e["sound"] != "none")
                            or ("沿用混音" if plan["audio"] else "静音")))
         start, previous = stop, end
-    return dict(fps=fps, width=plan["width"], height=plan["height"],
+    sheet = dict(fps=fps, width=plan["width"], height=plan["height"],
                 frames=start, idea=plan["idea"], audio=plan["audio"], durationInFrames=start, shots=result)
+
+    if 'music' in plan:
+        require(plan['audio'] and plan['music'] in ('thu-v4','custom'), 'invalid music mode')
+        sheet['music'] = plan['music']
+    return sheet
 
 
 def write_sound(sheet, path):
+    require(sheet.get("music") == "custom" and sheet["audio"],
+            '--wav requires explicit music: custom and audio: true')
+    require(any(e["sound"] != "none" for s in sheet["shots"] for e in s["events"]), "no point sounds")
+    require(not path.exists(), "choose a new WAV path")
     fps = sheet["fps"]
     total = round(sheet["durationInFrames"] * RATE / fps)
     rng = random.Random(17)
@@ -105,8 +114,6 @@ if __name__ == "__main__":
     try:
         sheet = compile_plan(json.loads(args.plan.read_text(encoding="utf-8")))
         if args.wav:
-            require(any(e["sound"] != "none" for s in sheet["shots"] for e in s["events"]), "no point sounds")
-            require(not args.wav.exists(), "choose a new WAV path")
             write_sound(sheet, args.wav)
         print(json.dumps(sheet, indent=2, ensure_ascii=False))
     except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:

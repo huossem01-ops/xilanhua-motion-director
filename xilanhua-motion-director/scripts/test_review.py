@@ -1,6 +1,12 @@
 """Run with python3 scripts/test_review.py."""
 import unittest
 from director import validate
+from visual import samples, changed, preview_size
+from timeline import write_sound
+from soundtrack import locate
+from unittest.mock import patch
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from motion_review import inspect
 
 
@@ -38,6 +44,52 @@ class ReviewTests(unittest.TestCase):
             self.plan['shots'][0]['cuts']=cuts
             with self.assertRaises(ValueError):
                 validate(self.plan)
+
+
+class VisualAndMusicTests(unittest.TestCase):
+    def test_small_screen_dimensions(self):
+        self.assertEqual(preview_size(dict(width=1920,height=1080),512),(512,288))
+        self.assertEqual(preview_size(dict(width=1080,height=1920),360),(202,360))
+        with self.assertRaises(ValueError):
+            preview_size(dict(width=1920,height=1080),0)
+
+    def test_no_accidental_replacement_wav(self):
+        with TemporaryDirectory() as d:
+            path = Path(d)/'beat.wav'
+            for plan in (dict(audio=True),dict(audio=True,music='thu-v4'),dict(audio=False)):
+                with self.assertRaisesRegex(ValueError,'custom'):
+                    write_sound(plan,path)
+                self.assertFalse(path.exists())
+
+    def test_only_changes_inside_the_reveal_count(self):
+        before = bytes(4*4*3)
+        after = bytearray(before)
+        after[:3] = b'\xff'*3
+        region = (.25,.25,.5,.5)
+        self.assertEqual(changed(before,after,(4,4),region),0)
+        after[15] = 24
+        self.assertEqual(changed(before,after,(4,4),region),.25)
+
+    def test_sampling_is_sorted_and_includes_probe(self):
+        p = dict(frames=10,boards=[['a',[8,1,4]],['b',[4,5]]],
+                 reveals=[dict(before=0,after=5,roi=[0,0,1,1])])
+        self.assertEqual(samples(p),[0,1,4,5,8])
+        p['reveals'][0]['roi'] = [.6,0,.5,1]
+        with self.assertRaises(ValueError):
+            samples(p)
+
+    def test_explicit_path_cannot_silently_fall_back(self):
+        with TemporaryDirectory() as d:
+            path = Path(d)/'input.m4a'
+            with patch.dict('os.environ',THU_V4_MIX=str(path)):
+                with self.assertRaises(ValueError):
+                    locate()
+                path.touch()
+                with patch('soundtrack.original',return_value=False):
+                    with self.assertRaises(ValueError):
+                        locate()
+                with patch('soundtrack.original',return_value=True):
+                    self.assertEqual(locate(),path.resolve())
 
 
 if __name__=='__main__':
