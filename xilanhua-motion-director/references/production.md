@@ -9,15 +9,14 @@
 {"start":48,"end":120,"visual":"俯视水纹抹平窗框的倒影","focus":"水面中心","action":"波纹衰减，窗格恢复","sound":"余振淡出","hits":[],"hold":[91,120],"exit":"定住倒影结束"}]}
 ```
 
-帧号用全局整数，起点含、终点不含。hits 是需要检查的实际事件帧，可为空。hold 是主信息稳定可读区间。实际项目可扩展 asset、camera、anchor、layer 等字段。拍点随乐句重新排，不要用一条平均 BPM 贯穿变速音乐。
+帧号用全局整数，起点含、终点不含。hits 是需要检查的实际事件帧，可为空。hold 是主信息稳定可读区间。实际项目可扩展 asset、camera、anchor、layer 等字段。有声片默认沿用 [清华原混音与卡点](music.md)。明确换音乐再根据新乐句排拍。
 
 ```sh
-python3 "$S/scripts/director.py" beats music.wav --fps 30 > candidates.json
 python3 "$S/scripts/director.py" check plan.json
 python3 "$S/scripts/director.py" review plan.json film.mp4 review-01
 ```
 
-beats 给出低频起音候选。它会漏掉高频拍和弱拍，也会把贝斯音当鼓点。对照波形与实际听感，只选对故事有用的拍。音乐剪过就重新测。review 检查帧数、尺寸、平均帧率、音轨存在与时长、完整解码，按顺序输出每页 20 格，review.json 给出每格对应的帧号及最近低频起音相对目标帧的偏差，正数表示低频起音较晚。偏差只供排查，不能当作自动听审。检查音量、静音、黑尾、闪帧及字幕需另行看听。
+仅当用户明确要求分析新音乐或换曲时，运行 `python3 "$S/scripts/director.py" beats music.wav --fps 30 > candidates.json` 获取低频起音候选。它会漏掉高频拍和弱拍，也会把贝斯音当鼓点。对照波形与实际听感，只选对故事有用的拍。音乐剪过就重新测。review 检查帧数、尺寸、平均帧率、音轨存在与时长、完整解码，按顺序输出每页 20 格。默认等长版查看 original_v4_mix，若为 false 先查音轨再交付。只有 music 为 custom 时分析新音乐，此时 review.json 给出每格对应的帧号及最近低频起音相对目标帧的偏差，正数表示低频起音较晚。偏差只供排查，不能当作自动听审。检查音量、静音、黑尾、闪帧及字幕需另行看听。
 
 详见 [跨镜连续性与实片检查](continuity.md) 的 cuts、motion、信号偏差与复查步骤。
 
@@ -38,8 +37,8 @@ beats 给出低频起音候选。它会漏掉高频拍和弱拍，也会把贝�
 
 ## 无 Remotion 时直接编码
 
-使用 Node 20+ 与带 libx264 的 FFmpeg。先 check，再执行下方命令。scene.mjs 由当前主题单独编写，导出异步函数 draw({frame,plan,shot,local})，返回完整画面连续的 RGBA 字节，如 Canvas 的 ctx.getImageData(0,0,plan.width,plan.height).data。每帧先画不透明底。输出目标须为新路径。无声项目删除最后一个参数。混音按画面时长补静音或裁切，先手工处理乐句结尾。仅执行本项目已审阅的场景代码。
+使用 Node 20+ 与带 libx264 的 FFmpeg。先 check，再执行下方命令。scene.mjs 由当前主题单独编写，导出异步函数 draw({frame,plan,shot,local})，返回完整画面连续的 RGBA 字节，如 Canvas 的 ctx.getImageData(0,0,plan.width,plan.height).data。每帧先画不透明底。输出目标须为新路径。默认有声版自动定位原混音，静音版设置 audio 为 false。两者都不传第四个参数。用户明确换曲时设置 music 为 custom，在命令末尾追加新音频路径，此时会按画面长度补静音或裁切，先手工处理乐句结尾。仅执行本项目已审阅的场景代码。
 
 ```sh
-node "$S/scripts/render.mjs" plan.json scene.mjs film.mp4 mix.wav
+node "$S/scripts/render.mjs" plan.json scene.mjs film.mp4
 ```
