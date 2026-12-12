@@ -2,7 +2,11 @@
 
 给 Codex 一个主题，让它把想法拆成镜头，写出动画代码，再检查导出的 MP4。
 
-比如要拍一副墨镜，镜头可以从金色铰链切入，沿镜腿推到字标。字标留在原位，背后的版面连续闪切。最后一张版面缩成样片墙里的一格，样片再缩成点，连成镜框的轮廓。
+**试一句**　`$xilanhua-motion-director 给字节跳动做一支庄重的横屏宣传片，从北京的创业起点讲到全球业务。`
+
+镜头可以从一间办公室展开，跟着创作者完成一次剪辑，再切到支撑服务的机房。时间轴上的最后一张照片占满屏幕，镜头继续拉远，城市灯光连成全球夜景。
+
+默认采用清华大学 v4 的横屏节奏。**原声需要本地提供**，详见[音乐配置](#默认音乐与画面检查)。想先跑通流程，可直接试下方的独立示例。
 
 ![唱片标签跟着节奏弹入，镜头三次拉远展开成唱片墙，再推回第一张唱片](examples/pulse.gif)
 
@@ -42,10 +46,17 @@
 
 ## 怎么调用
 
+| 你想做什么 | 可以直接这样说 |
+| --- | --- |
+| 拍出大型机构的规模 | 从具体的人和工作开始，镜头逐步拉远。整体庄重，保留快闪，中文标题别加粗描边。 |
+| 修正糊字和单调 | 对比原尺寸和手机小图，检查标题最挤的瞬间。保留音乐，把重复的产品页换成操作和结果。 |
+| 按指定新歌卡点 | 换成我上传的音乐，分析重拍和停顿，再重排镜头。 |
+| 暂时没有原混音 | 先出静音预览，保留原帧表。 |
+
 **一句话做横屏宣传片**
 
 ```text
-$xilanhua-motion-director 给北京语言大学做一支横屏宣传片。从一句“你好”开始，让不同语言的文字接成校园路线。用我提供的素材和可用的配乐，交付有声 MP4 和可编辑工程。
+$xilanhua-motion-director 给北京语言大学做一支横屏宣传片。从一句“你好”开始，让不同语言的文字接成校园路线。用我提供的素材和清华原混音，交付有声 MP4 和可编辑工程。
 ```
 
 **指定参考片，只看分镜**
@@ -68,9 +79,26 @@ $xilanhua-motion-director 检查附件里第 8 到 12 秒的转场。逐帧找�
 
 默认沿用清华大学宣传片第四版的横屏剪辑结构，1920×1080、30 fps、17 段，共 1165 帧，约 38.83 秒。指定其他参考、时长或比例时，以你的要求为准。说“自由创作”即可跳出这套结构。
 
+## 默认音乐与画面检查
+
+有声片默认沿用清华 v4 原片混音和卡点。只改主题、画幅或快闪风格时保持原声。明确要求换曲或分析新歌时才分析新音乐。原声包含音效，仓库不分发混音。把你可使用的原片放入工作项目的 `reference/thu-v4.mp4`，或把无损抽取的音轨放在 `reference/thu-v4.m4a`。也可设置 `THU_V4_MIX` 指向原文件。缺音源时先做画面并说明情况。详见 [音乐接入](xilanhua-motion-director/references/music.md)。
+
+在视频项目根目录预检原声。下面的 S 指向已安装的技能目录，直接使用源码时改成仓库内同名子目录的绝对路径。
+
+```bash
+S="${CODEX_HOME:-$HOME/.codex}/skills/xilanhua-motion-director"
+python3 "$S/scripts/soundtrack.py" locate
+```
+
+制作前先看六张关键画面。导出后按 [画面任务](xilanhua-motion-director/references/visual.md) 检查十六闪、操作前后、时间轴与高潮。默认帧表的成片可以用以下命令生成长边 360 像素的小图，打开输出目录下的 PNG，检查复杂汉字与亮背景重叠的瞬间。其他时长或画幅请先[调整取样帧表](xilanhua-motion-director/references/match.md)。
+
+```bash
+python3 "$S/scripts/visual.py" "$S/references/thu.json" film.mp4 review-small --long-edge 360
+```
+
 ## 运行示例
 
-只写分镜可以直接对话。实际出片需要能读写文件、执行代码和调用媒体工具的环境。下面的示例使用 **Python 3.9+、Node.js 20+、FFmpeg 和 ffprobe**，FFmpeg 需支持 libx264 和 AAC。无需额外的 npm 包、字体、图片或音乐。Remotion 项目另需相应项目依赖。
+只写分镜可以直接对话。实际出片需要能读写文件、执行代码和调用媒体工具的环境。下面的示例使用 **Python 3.9+、Node.js 20+、FFmpeg 和 ffprobe**，FFmpeg 需支持 libx264 和 AAC。示例单独生成测试点音，无需额外的 npm 包、字体、图片或音乐。Remotion 项目另需相应项目依赖。
 
 在 macOS 或 Linux 上运行以下命令。只安装技能子目录时不会附带仓库根目录的 examples。
 
@@ -87,7 +115,7 @@ bash examples/demo.sh
 | 工作 | 对应文件 |
 | --- | --- |
 | 提炼参考片的切点、视觉锚点与镜头交接 | [参考迁移](xilanhua-motion-director/references/match.md) · [默认帧表](xilanhua-motion-director/references/thu.json) |
-| 编排动作、生成点音、接入 Remotion 或 Canvas | [时间轴](xilanhua-motion-director/references/timing.md) · [逐帧制作](xilanhua-motion-director/references/production.md) |
+| 编排动作、接入原混音、用 Remotion 或 Canvas 渲染 | [时间轴](xilanhua-motion-director/references/timing.md) · [逐帧制作](xilanhua-motion-director/references/production.md) |
 | 检查分辨率、帧数、音轨、异常画面突变和低频起音 | [成片复核](xilanhua-motion-director/references/continuity.md) |
 | 对比同帧率、同时长、同画幅比例的参考片与新片 | [左右对照工具](xilanhua-motion-director/scripts/reference.py) |
 
