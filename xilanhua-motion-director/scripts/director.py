@@ -21,6 +21,9 @@ def validate(p):
             require(isinstance(s[k],str) and s[k].strip(),'missing %s at shot %s'%(k,i))
         hits=s['hits']
         require(isinstance(hits,list) and all(type(x) is int and a<=x<b for x in hits) and hits==sorted(set(hits)),'hits at shot %s'%i)
+        impacts = s.get('impacts', [])
+        require(isinstance(impacts,list) and all(type(x) is int and x>0 and x in hits for x in impacts)
+                and impacts==sorted(set(impacts)), 'impacts must select ordered positive hits at shot %s'%i)
         if 'cuts' in s:
             cuts=s['cuts']
             require(isinstance(cuts,list) and all(type(x) is int and a<x<b for x in cuts)
@@ -65,7 +68,8 @@ def frame_selection(frames):
         terms = ['(' + '+'.join(terms[i:i+4]) + ')' for i in range(0, len(terms), 4)]
     return terms[0]
 
-def review(p,file,out):
+def review(p,file,out,trace=None):
+    from impact import inspect_impacts
     from motion_review import differences, inspect
     report=validate(p)
     streams=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',file]))['streams']
@@ -93,6 +97,12 @@ def review(p,file,out):
         report['nearest_bass_delta_frames']={h:min((q['frame']-h for q in peaks),key=abs,default=None) for s in p['shots'] for h in s['hits']}
     media('-i',file,'-map','0:v:0','-map','0:a?','-f','null','-')
     report['motion'],frames=inspect(p,differences(file,p['frames']),[q['frame'] for q in peaks])
+    impacts=inspect_impacts(p,report['motion'],trace)
+    report['impacts']=impacts
+    if impacts['targets'] and not impacts['trace_provided']:
+        print('重拍只检查了画面帧差，未提供主体轨迹。',file=sys.stderr)
+    for h in impacts['targets']:
+        frames.update(h+round(j*p['fps']/30) for j in (-3,2,4,6))
     for s in p['shots']:
         frames.update([s['start'],s['end']-1,(s['start']+s['end'])//2])
         for h in s['hits']:frames.update([h-1,h,h+1])
@@ -116,12 +126,14 @@ if __name__=='__main__':
     sub.add_parser('check').add_argument('plan')
     r=sub.add_parser('review')
     for k in ('plan','file','out'): r.add_argument(k)
+    r.add_argument('--trace',help='JSON samples keyed by selected impact frames')
     args=cli.parse_args()
     try:
         if args.cmd=='beats': result=onsets(args.file,args.fps)
         else:
             plan=json.loads(Path(args.plan).read_text(encoding='utf8'))
-            result=validate(plan) if args.cmd=='check' else review(plan,args.file,args.out)
+            result=validate(plan) if args.cmd=='check' else review(plan,args.file,args.out,
+                json.loads(Path(args.trace).read_text(encoding='utf8')) if args.trace else None)
         print(json.dumps(result,ensure_ascii=False,indent=2))
     except (ValueError,KeyError,TypeError,AttributeError,StopIteration,OSError,subprocess.CalledProcessError) as exc:
         sys.exit('Check failed: '+str(exc))

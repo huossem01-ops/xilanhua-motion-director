@@ -45,3 +45,21 @@ export function drag(f,start,duration,fps,from,to){
   return {tip:[x+dx,y+dy],clip:[x+Math.min(0,dx),y+Math.min(0,dy),Math.abs(dx),Math.abs(dy)],
     approach:unit(1+age(f,start,fps)/4),opacity:1-unit((age(f,start+duration,fps)-3)/8)}
 }
+// Absolute destinations on a single axis. Ring only the camera or a flexible layer.
+// Leave hard masks monotonic. Accept short overlaps of independently weighted steps.
+export function punch(f,beat,fps=30,rebound=0){
+  if(!Number.isFinite(rebound)||rebound<0||rebound>.15)throw Error('Invalid rebound')
+  const t=age(f,beat,fps)
+  if(t<=1||!rebound)return accent(f,beat,fps)
+  return track(t,[[1,.92],[2,1+rebound],[4,1-.2*rebound],[6,1]])
+}
+export function advance(f,start,keys,fps=30,rebound=0){
+  let position=start,previous=start,last=-Infinity
+  for(const [beat,target] of keys){
+    if(!Number.isFinite(beat+target)||beat<=last)throw Error('Increasing beat frames required')
+    position+=(target-previous)*punch(f,beat,fps,rebound)
+    last=beat
+    previous=target
+  }
+  return position
+}

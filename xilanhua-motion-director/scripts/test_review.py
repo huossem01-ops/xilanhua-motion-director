@@ -8,6 +8,7 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from motion_review import inspect
+from impact import inspect_impacts, sample_report
 
 
 class ReviewTests(unittest.TestCase):
@@ -38,6 +39,47 @@ class ReviewTests(unittest.TestCase):
         report,frames=inspect(self.plan,self.delta,[])
         self.assertFalse(report['unmarked_spikes'])
         self.assertTrue({12,13,14,15,16,18}<=frames)
+
+    def test_impact_plan_and_missing_trace(self):
+        shot=self.plan['shots'][0]
+        for wrong in ([0],[2],[7,4],[7,7],[4.0]):
+            shot['impacts']=wrong
+            with self.assertRaises(ValueError):
+                validate(self.plan)
+        shot['impacts']=[4,7]
+        validate(self.plan)
+        self.delta[4]=4
+        self.delta[9]=12
+        motion=inspect(self.plan,self.delta,[])[0]
+        report=inspect_impacts(self.plan,motion)
+        self.assertFalse(report['trace_provided'])
+        self.assertEqual(report['visual_recheck'],[7])
+        with self.assertRaises(ValueError):
+            inspect_impacts(self.plan,motion,[])
+
+    def test_slow_wipe_and_rebound(self):
+        row={'frame':8,'start':5,'label':'wipe','from':0,'to':1,'kind':'accent'}
+        row['values']=[(i/13)**2*(3-2*i/13) for i in range(14)]
+        r=sample_report(row,30,30)
+        self.assertAlmostEqual(r['progress'],.1352,places=3)
+        self.assertEqual(r['peak_delta'],4)
+        self.assertIn('spread_or_mistimed',r['flags'])
+        row['values']=[0,.035,.17,.72,.92,1.035,.999,1,1]
+        r=sample_report(row,30,30)
+        self.assertEqual(r['flags'],[])
+        self.assertEqual((r['peak_delta'],r['overshoot'],r['settled_frame']),(0,.035,11))
+        row['values'][5]=1.12
+        self.assertIn('large_rebound',sample_report(row,30,30)['flags'])
+        for values in ([0,1],[0,.1,.3,.5,float('nan')]):
+            with self.assertRaises(ValueError):
+                sample_report(dict(row,values=values),30,30)
+
+    def test_contact_is_not_an_eased_wipe(self):
+        row=dict(frame=4,start=1,kind='contact',label='paper',values=[90,65,40,0,0,0])
+        row.update({'from':90,'to':0})
+        self.assertFalse(sample_report(row,30,30)['flags'])
+        row['values']=[90,65,40,22,-3,0]
+        self.assertEqual(sample_report(row,30,30)['flags'],['wrong_contact','penetration'])
 
     def test_cut_validation(self):
         for cuts in ([0],[20],[-1],[3,3],[8,7],[False]):

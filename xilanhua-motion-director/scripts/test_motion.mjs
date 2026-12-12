@@ -1,3 +1,4 @@
+import {punch, advance, land} from './motion.mjs'
 import assert from 'node:assert/strict';
 import {accent, cuts, indexAt, conveyor, pullback, drag} from '../assets/motion.mjs';
 const edges = cuts(83,143,16);
@@ -23,4 +24,18 @@ for (let corner=0;corner<4;corner++) {
   assert.deepEqual(tip,[corner&1?x:x+w,corner&2?y:y+h]);
 }
 assert.equal(pullback(5,[[0,0],[10,1]],1,.25),.5);
+
+for(const fps of [24,30,60]){
+  const keys=[[20,100],[40,300],[60,0]]
+  assert.equal(advance(20,0,keys,fps),72)
+  assert.equal(advance(40,0,keys,fps),244)
+  assert.equal(advance(80,0,keys,fps,.04),0)
+  assert.equal(land(40,40,fps).lift,0)
+  assert.ok(land(39,40,fps).lift>0)
+}
+assert.deepEqual([19,20,21].map(f=>punch(f,20)),[.17,.72,.92])
+assert.equal(punch(22,20,30,.035),1.035)
+assert.equal(punch(26,20,30,.035),1)
+assert.throws(()=>advance(5,0,[[5,10],[5,20]]))
+assert.throws(()=>punch(1,10,30,1))
 console.log('Motion checks passed');
