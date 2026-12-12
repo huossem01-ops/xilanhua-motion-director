@@ -1,4 +1,4 @@
-# Motion Director · 动态视觉导演
+# Xilanhua Motion Director · 西兰花动态视觉导演
 
 给 Codex 一个主题，让它把想法拆成镜头，写出动画代码，再检查导出的 MP4。
 
@@ -13,10 +13,10 @@
 把下面这句发给有 GitHub 访问权限的 Codex。
 
 ```text
-请用 $skill-installer 安装 https://github.com/huossem01-ops/motion-director/tree/main/motion-director
+请用 $skill-installer 安装 https://github.com/huossem01-ops/xilanhua-motion-director/tree/main/xilanhua-motion-director
 ```
 
-安装后，在下一条消息里输入 `$motion-director` 加上你的要求。如果没有识别，重新打开会话。仓库与技能子目录同名，安装链接最后的 `/motion-director` 要保留。
+安装后，在下一条消息里输入 `$xilanhua-motion-director` 加上你的要求。如果没有识别，重新打开会话。仓库与技能子目录同名，安装链接最后的 `/xilanhua-motion-director` 要保留。
 
 <details>
 <summary>手动安装到个人技能目录（macOS / Linux）</summary>
@@ -27,16 +27,16 @@
 (
   set -eu
   tmp=$(mktemp -d)
-  git clone --depth 1 https://github.com/huossem01-ops/motion-director.git "$tmp/repo"
-  dest="${CODEX_HOME:-$HOME/.codex}/skills/motion-director"
+  git clone --depth 1 https://github.com/huossem01-ops/xilanhua-motion-director.git "$tmp/repo"
+  dest="${CODEX_HOME:-$HOME/.codex}/skills/xilanhua-motion-director"
   mkdir -p "$(dirname "$dest")"
   mkdir "$dest"
-  cp -R "$tmp/repo/motion-director/." "$dest/"
+  cp -R "$tmp/repo/xilanhua-motion-director/." "$dest/"
   test -f "$dest/SKILL.md" && echo "Installed: $dest"
 )
 ```
 
-也可以下载 [仓库 ZIP](https://github.com/huossem01-ops/motion-director/archive/refs/heads/main.zip)，解压后将含有 SKILL.md 的整个 motion-director 文件夹放入个人技能目录。保留 agents、assets、references 和 scripts。
+也可以下载 [仓库 ZIP](https://github.com/huossem01-ops/xilanhua-motion-director/archive/refs/heads/main.zip)，解压后将含有 SKILL.md 的整个 xilanhua-motion-director 文件夹放入个人技能目录。保留 agents、assets、references 和 scripts。
 
 </details>
 
@@ -45,25 +45,25 @@
 **一句话做横屏宣传片**
 
 ```text
-$motion-director 给北京语言大学做一支横屏宣传片。从一句“你好”开始，让不同语言的文字接成校园路线。用我提供的素材和可用的配乐，交付有声 MP4 和可编辑工程。
+$xilanhua-motion-director 给北京语言大学做一支横屏宣传片。从一句“你好”开始，让不同语言的文字接成校园路线。用我提供的素材和可用的配乐，交付有声 MP4 和可编辑工程。
 ```
 
 **指定参考片，只看分镜**
 
 ```text
-$motion-director 参考我上传的样片，为一台磨豆机写分镜。保留原片的画幅和节奏，逐镜说明观众在看哪里、哪个动作踩拍、下一镜怎么接。先不渲染。
+$xilanhua-motion-director 参考我上传的样片，为一台磨豆机写分镜。保留原片的画幅和节奏，逐镜说明观众在看哪里、哪个动作踩拍、下一镜怎么接。先不渲染。
 ```
 
 **自由创作，改成竖屏**
 
 ```text
-$motion-director 自由创作一支 9:16、12 秒的夜跑鞋广告。让鞋带两次穿过同一道光，第二次才看清反光纹路。交付 1080×1920 MP4。
+$xilanhua-motion-director 自由创作一支 9:16、12 秒的夜跑鞋广告。让鞋带两次穿过同一道光，第二次才看清反光纹路。交付 1080×1920 MP4。
 ```
 
 **诊断已有视频**
 
 ```text
-$motion-director 检查附件里第 8 到 12 秒的转场。逐帧找出文字跳动和动作拖拍的位置，给出帧号、可能原因和最小修改方案。保留其他镜头。
+$xilanhua-motion-director 检查附件里第 8 到 12 秒的转场。逐帧找出文字跳动和动作拖拍的位置，给出帧号、可能原因和最小修改方案。保留其他镜头。
 ```
 
 默认沿用清华大学宣传片第四版的横屏剪辑结构，1920×1080、30 fps、17 段，共 1165 帧，约 38.83 秒。指定其他参考、时长或比例时，以你的要求为准。说“自由创作”即可跳出这套结构。
@@ -75,8 +75,8 @@ $motion-director 检查附件里第 8 到 12 秒的转场。逐帧找出文字�
 在 macOS 或 Linux 上运行以下命令。只安装技能子目录时不会附带仓库根目录的 examples。
 
 ```bash
-git clone --depth 1 https://github.com/huossem01-ops/motion-director.git
-cd motion-director
+git clone --depth 1 https://github.com/huossem01-ops/xilanhua-motion-director.git
+cd xilanhua-motion-director
 bash examples/demo.sh
 ```
 
@@ -86,13 +86,13 @@ bash examples/demo.sh
 
 | 工作 | 对应文件 |
 | --- | --- |
-| 提炼参考片的切点、视觉锚点与镜头交接 | [参考迁移](motion-director/references/match.md) · [默认帧表](motion-director/references/thu.json) |
-| 编排动作、生成点音、接入 Remotion 或 Canvas | [时间轴](motion-director/references/timing.md) · [逐帧制作](motion-director/references/production.md) |
-| 检查分辨率、帧数、音轨、异常画面突变和低频起音 | [成片复核](motion-director/references/continuity.md) |
-| 对比同帧率、同时长、同画幅比例的参考片与新片 | [左右对照工具](motion-director/scripts/reference.py) |
+| 提炼参考片的切点、视觉锚点与镜头交接 | [参考迁移](xilanhua-motion-director/references/match.md) · [默认帧表](xilanhua-motion-director/references/thu.json) |
+| 编排动作、生成点音、接入 Remotion 或 Canvas | [时间轴](xilanhua-motion-director/references/timing.md) · [逐帧制作](xilanhua-motion-director/references/production.md) |
+| 检查分辨率、帧数、音轨、异常画面突变和低频起音 | [成片复核](xilanhua-motion-director/references/continuity.md) |
+| 对比同帧率、同时长、同画幅比例的参考片与新片 | [左右对照工具](xilanhua-motion-director/scripts/reference.py) |
 
 Skill 为 Codex 提供导演方法、运动函数和检查脚本。每个新题材的场景代码仍需按实际内容编写。亮度变化峰值可能来自闪光，低频起音也可能来自贝斯。两者只能提示哪些帧值得复看，画面和听感仍需人工判断。
 
 ## 参考与素材
 
-剪辑方法参考 [HaoYuanxinn 的清华大学宣传片工程](https://github.com/HaoYuanxinn/tsinghua-promo-prompts)，[源码观察笔记](motion-director/references/source.md) 记录了可迁移的动作细节。本仓库不附带原片、混音或品牌素材。公开发布作品前，请核实所用图片、音乐、字体与标识的使用权限。
+剪辑方法参考 [HaoYuanxinn 的清华大学宣传片工程](https://github.com/HaoYuanxinn/tsinghua-promo-prompts)，[源码观察笔记](xilanhua-motion-director/references/source.md) 记录了可迁移的动作细节。本仓库不附带原片、混音或品牌素材。公开发布作品前，请核实所用图片、音乐、字体与标识的使用权限。
