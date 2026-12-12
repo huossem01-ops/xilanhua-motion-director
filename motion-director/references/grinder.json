@@ -1,0 +1,86 @@
+{
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "shots": [
+    {
+      "id": "dial",
+      "end": 2,
+      "anchor": "圆心位于画面宽度一半、高度四成处",
+      "events": [
+        {
+          "time": 0.25,
+          "action": "刻度环从暗处显形",
+          "sound": "brush"
+        },
+        {
+          "time": 1.25,
+          "action": "旋钮转过一格，指针对准中线",
+          "sound": "thump"
+        }
+      ],
+      "visual": "旋钮刻度特写",
+      "exit": "指针成为窗口中线"
+    },
+    {
+      "id": "texture",
+      "end": 4,
+      "anchor": "指针下方的狭长区域成为观察窗",
+      "events": [
+        {
+          "time": 2,
+          "action": "窗口露出粗颗粒"
+        },
+        {
+          "time": 2.5,
+          "action": "刻度前进一步，窗口内颗粒变细",
+          "sound": "brush"
+        },
+        {
+          "time": 3.25,
+          "action": "定格比较两种颗粒，分隔线留在中央"
+        }
+      ],
+      "visual": "两种颗粒微距对照",
+      "exit": "分隔线转为粉流"
+    },
+    {
+      "id": "pour",
+      "end": 7.5,
+      "anchor": "分隔线接住下落的咖啡粉",
+      "events": [
+        {
+          "time": 4.25,
+          "action": "粉流沿中线落进接粉杯",
+          "sound": "brush"
+        },
+        {
+          "time": 6.5,
+          "action": "俯拍接粉杯，杯沿与开场刻度环同心"
+        }
+      ],
+      "visual": "粉流落入接粉杯",
+      "exit": "杯沿切回旋钮"
+    },
+    {
+      "id": "hero",
+      "end": 10,
+      "anchor": "杯沿匹配切回机身旋钮",
+      "events": [
+        {
+          "time": 7.5,
+          "action": "从旋钮拉出整机"
+        },
+        {
+          "time": 8.5,
+          "action": "机身停稳，保留轮廓与品名",
+          "sound": "chime"
+        }
+      ],
+      "visual": "整机与品名",
+      "exit": "定住整机"
+    }
+  ],
+  "idea": "沿同一条线看清研磨粗细的变化",
+  "audio": true
+}
