@@ -1,0 +1,4 @@
+interface:
+  display_name: "Xilanhua Motion Director · 西兰花动态视觉导演"
+  short_description: "按参考片拆分镜头、迁移转场与卡点，创作横屏宣传片并同帧复核"
+  default_prompt: "用 $xilanhua-motion-director 按清华大学第四版的镜头语言制作一支横屏品牌宣传片。"
