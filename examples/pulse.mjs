@@ -1,5 +1,5 @@
 // One analytic scene, shared camera and stable tile identities across shots.
-import {accent, snap, track, zoom} from '../motion-director/scripts/motion.mjs'
+import {accent, snap, track, zoom} from '../xilanhua-motion-director/scripts/motion.mjs'
 const ink=[21,21,25], paper=[239,234,218], orange=[250,72,29], blue=[69,87,204]
 export function draw({frame:f, plan:{width:w,height:h,fps}}) {
   const out=new Uint8Array(w*h*4)
